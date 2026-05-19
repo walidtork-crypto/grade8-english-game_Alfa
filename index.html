@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 8 English Revision Game - Units 8 & 9</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 900px;
+            width: 100%;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .start-screen, .quiz-screen, .result-screen {
+            display: none;
+        }
+        
+        .start-screen.active, .quiz-screen.active, .result-screen.active {
+            display: block;
+        }
+        
+        .student-input {
+            margin-bottom: 30px;
+        }
+        
+        .student-input label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        
+        .student-input input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1.1em;
+            transition: border-color 0.3s;
+        }
+        
+        .student-input input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: inline-block;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .info-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .info-item {
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .info-item span {
+            color: #667eea;
+        }
+        
+        .timer {
+            color: #e74c3c;
+            font-weight: 700;
+        }
+        
+        .question-card {
+            background: #f9f9f9;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .question-number {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+        
+        .question-text {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        
+        .options {
+            display: grid;
+            gap: 12px;
+        }
+        
+        .option {
+            padding: 15px 20px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.05em;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f2ff;
+            transform: translateX(5px);
+        }
+        
+        .option.selected {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .option.correct {
+            border-color: #27ae60;
+            background: #27ae60;
+            color: white;
+        }
+        
+        .option.wrong {
+            border-color: #e74c3c;
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .result-card {
+            background: #f9f9f9;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            color: white;
+            font-size: 2.5em;
+            font-weight: 700;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .result-detail {
+            margin: 15px 0;
+            font-size: 1.1em;
+        }
+        
+        .result-detail strong {
+            color: #667eea;
+        }
+        
+        .review-section {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+        
+        .review-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border-left: 4px solid #e0e0e0;
+        }
+        
+        .review-item.correct-review {
+            border-left-color: #27ae60;
+        }
+        
+        .review-item.wrong-review {
+            border-left-color: #e74c3c;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+            font-size: 0.9em;
+        }
+        
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.5em;
+            }
+            .question-text {
+                font-size: 1em;
+            }
+            .info-bar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Grade 8 English Revision Game</h1>
+            <p>Units 8 & 9 - Changes in Society, UAE, Natural Resources & Grammar</p>
+        </div>
+        
+        <div class="content">
+            <!-- Start Screen -->
+            <div class="start-screen active" id="startScreen">
+                <div class="student-input">
+                    <label for="studentName">👤 Enter Your Name:</label>
+                    <input type="text" id="studentName" placeholder="Type your full name..." maxlength="50">
+                </div>
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <p style="color: #666; margin-bottom: 15px;">
+                        <strong>30 Multiple Choice Questions</strong><br>
+                        Topics: UAE Changes, Natural Resources, Water Conservation, Grammar
+                    </p>
+                    <p style="color: #666; margin-bottom: 10px;">
+                        <strong>Time Limit:</strong> 30 Minutes<br>
+                        <strong>Passing Score:</strong> 60%
+                    </p>
+                </div>
+                <div style="text-align: center;">
+                    <button class="btn" onclick="startQuiz()" id="startBtn" disabled>Start Quiz 🚀</button>
+                </div>
+            </div>
+            
+            <!-- Quiz Screen -->
+            <div class="quiz-screen" id="quizScreen">
+                <div class="info-bar">
+                    <div class="info-item">👤 Student: <span id="displayName">-</span></div>
+                    <div class="info-item">📝 Question: <span id="currentQuestion">1</span>/30</div>
+                    <div class="info-item">✅ Score: <span id="currentScore">0</span></div>
+                    <div class="info-item timer">⏱ Time: <span id="timer">30:00</span></div>
+                </div>
+                
+                <div class="question-card">
+                    <div class="question-number" id="questionNumber">Question 1</div>
+                    <div class="question-text" id="questionText">Loading...</div>
+                    <div class="options" id="optionsContainer"></div>
+                </div>
+                
+                <div class="navigation">
+                    <button class="btn" id="prevBtn" onclick="previousQuestion()" disabled>⬅ Previous</button>
+                    <button class="btn" id="nextBtn" onclick="nextQuestion()">Next ➡</button>
+                    <button class="btn" id="submitBtn" onclick="submitQuiz()" style="display: none;">Submit Quiz 📤</button>
+                </div>
+            </div>
+            
+            <!-- Result Screen -->
+            <div class="result-screen" id="resultScreen">
+                <h2 style="text-align: center; color: #333;">Quiz Complete! 🎉</h2>
+                <div class="result-card">
+                    <div class="score-circle" id="scoreDisplay">0%</div>
+                    <div class="result-detail">
+                        <strong>Student:</strong> <span id="resultName">-</span>
+                    </div>
+                    <div class="result-detail">
+                        <strong>Score:</strong> <span id="resultScore">0</span>/30
+                    </div>
+                    <div class="result-detail">
+                        <strong>Percentage:</strong> <span id="resultPercentage">0%</span>
+                    </div>
+                    <div class="result-detail">
+                        <strong>Time Taken:</strong> <span id="resultTime">-</span>
+                    </div>
+                    <div class="result-detail">
+                        <strong>Correct:</strong> <span id="resultCorrect" style="color: #27ae60;">0</span>
+                    </div>
+                    <div class="result-detail">
+                        <strong>Wrong:</strong> <span id="resultWrong" style="color: #e74c3c;">0</span>
+                    </div>
+                    <div class="result-detail" id="resultStatus"></div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn" onclick="reviewAnswers()">Review Answers 🔍</button>
+                    <button class="btn" onclick="restartQuiz()">Restart Quiz 🔄</button>
+                </div>
+                
+                <div class="review-section" id="reviewSection" style="display: none;"></div>
+                <div class="footer" id="statusMessage"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Google Apps Script Web App URL
+        const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzJNuqlXHSKDgTvEUNyrl2omoABSduwjQiZHbhDwFfH3tFpCxNAveEVHoX9GQTapwPV/exec';
+        
+        // Quiz Questions - 30 MCQs from the Revision Guide
+        const questions = [
+            {
+                id: 1,
+                category: "Reading Comprehension",
+                question: "Why did Ryan Hreljac build water wells?",
+                options: ["To make money", "To help children get clean water", "To travel to Africa", "To study science"],
+                correct: 1
+            },
+            {
+                id: 2,
+                category: "Reading Comprehension",
+                question: "What did Malala speak about?",
+                options: ["Sports", "Education", "Technology", "Farming"],
+                correct: 1
+            },
+            {
+                id: 3,
+                category: "Reading Comprehension",
+                question: "The word 'awareness' means:",
+                options: ["Confusion", "Understanding", "Weakness", "Silence"],
+                correct: 1
+            },
+            {
+                id: 4,
+                category: "Reading Comprehension",
+                question: "Where did many people live in the past in the UAE?",
+                options: ["Mountains", "Small houses near the sea or desert", "Big cities", "Forests"],
+                correct: 1
+            },
+            {
+                id: 5,
+                category: "Reading Comprehension",
+                question: "Which job did men do in the past in the UAE?",
+                options: ["Pilots", "Engineers", "Pearl divers", "Doctors"],
+                correct: 2
+            },
+            {
+                id: 6,
+                category: "Reading Comprehension",
+                question: "The UAE today is:",
+                options: ["Undeveloped", "Modern", "Poor", "Isolated"],
+                correct: 1
+            },
+            {
+                id: 7,
+                category: "Reading Comprehension",
+                question: "Why is water important in the UAE?",
+                options: ["The climate is cold", "The climate is dry", "There are many rivers", "Water is unlimited"],
+                correct: 1
+            },
+            {
+                id: 8,
+                category: "Reading Comprehension",
+                question: "What farming method saves water?",
+                options: ["Traditional farming", "Hydroponics", "Fishing", "Hunting"],
+                correct: 1
+            },
+            {
+                id: 9,
+                category: "Reading Comprehension",
+                question: "The word 'shortages' means:",
+                options: ["Extra amounts", "Lack of something", "Celebrations", "Pollution"],
+                correct: 1
+            },
+            {
+                id: 10,
+                category: "Reading Comprehension",
+                question: "Transportation was easy in the past. (True/False)",
+                options: ["True", "False"],
+                correct: 1
+            },
+            {
+                id: 11,
+                category: "Reading Comprehension",
+                question: "Education has improved in the UAE. (True/False)",
+                options: ["True", "False"],
+                correct: 0
+            },
+            {
+                id: 12,
+                category: "Reading Comprehension",
+                question: "Hospitals were common long ago. (True/False)",
+                options: ["True", "False"],
+                correct: 1
+            },
+            {
+                id: 13,
+                category: "Reading Comprehension",
+                question: "The UAE has a rainy climate. (True/False)",
+                options: ["True", "False"],
+                correct: 1
+            },
+            {
+                id: 14,
+                category: "Reading Comprehension",
+                question: "Hydroponics uses less water. (True/False)",
+                options: ["True", "False"],
+                correct: 0
+            },
+            {
+                id: 15,
+                category: "Reading Comprehension",
+                question: "Schools teach students to protect resources. (True/False)",
+                options: ["True", "False"],
+                correct: 0
+            },
+            {
+                id: 16,
+                category: "Vocabulary",
+                question: "A 'solution' is:",
+                options: ["A problem", "An answer", "A question", "A mistake"],
+                correct: 1
+            },
+            {
+                id: 17,
+                category: "Vocabulary",
+                question: "'Environmental' relates to:",
+                options: ["Sports", "Nature", "Cooking", "Music"],
+                correct: 1
+            },
+            {
+                id: 18,
+                category: "Vocabulary",
+                question: "'Population' means:",
+                options: ["Amount of water", "Number of people", "Type of farming", "Weather"],
+                correct: 1
+            },
+            {
+                id: 19,
+                category: "Vocabulary",
+                question: "'Reduction' means:",
+                options: ["Increase", "Decrease", "Growth", "Success"],
+                correct: 1
+            },
+            {
+                id: 20,
+                category: "Vocabulary",
+                question: "'Abroad' means:",
+                options: ["Inside the country", "In another country", "Underground", "Nearby"],
+                correct: 1
+            },
+            {
+                id: 21,
+                category: "Grammar - Present Perfect",
+                question: "She __________ (write) many presentations.",
+                options: ["has written", "have written", "wrote", "is writing"],
+                correct: 0
+            },
+            {
+                id: 22,
+                category: "Grammar - Present Perfect",
+                question: "They __________ (collect) donations for charity.",
+                options: ["has collected", "have collected", "collected", "are collecting"],
+                correct: 1
+            },
+            {
+                id: 23,
+                category: "Grammar - Used to/Would",
+                question: "People __________ live in small houses.",
+                options: ["used to", "use to", "uses to", "using to"],
+                correct: 0
+            },
+            {
+                id: 24,
+                category: "Grammar - Used to/Would",
+                question: "My grandfather __________ tell stories every night.",
+                options: ["would", "will", "is", "has"],
+                correct: 0
+            },
+            {
+                id: 25,
+                category: "Grammar - Passive Voice",
+                question: "Farmers grow crops. (Change to passive)",
+                options: ["Crops are grown by farmers", "Crops is grown by farmers", "Crops were grown by farmers", "Crops growing by farmers"],
+                correct: 0
+            },
+            {
+                id: 26,
+                category: "Grammar - Passive Voice",
+                question: "The government built hospitals. (Change to passive)",
+                options: ["Hospitals were built by the government", "Hospitals are built by the government", "Hospitals was built by the government", "Hospitals built by the government"],
+                correct: 0
+            },
+            {
+                id: 27,
+                category: "Grammar - Passive Voice",
+                question: "People waste water. (Change to passive)",
+                options: ["Water is wasted by people", "Water are wasted by people", "Water was wasted by people", "Water wasting by people"],
+                correct: 0
+            },
+            {
+                id: 28,
+                category: "Grammar - First Conditional",
+                question: "If people save water, they __________ (help) the environment.",
+                options: ["will help", "would help", "helped", "are helping"],
+                correct: 0
+            },
+            {
+                id: 29,
+                category: "Grammar - First Conditional",
+                question: "If farmers use hydroponics, they __________ (save) water.",
+                options: ["will save", "would save", "saved", "are saving"],
+                correct: 0
+            },
+            {
+                id: 30,
+                category: "Grammar - First Conditional",
+                question: "If pollution increases, what will happen? (Choose the best completion)",
+                options: ["the environment will suffer", "the environment suffers", "the environment suffering", "the environment suffered"],
+                correct: 0
+            }
+        ];
+
+        // Quiz State
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(30).fill(null);
+        let quizStartTime = null;
+        let timerInterval = null;
+        let timeRemaining = 1800; // 30 minutes in seconds
+        let quizSubmitted = false;
+
+        // DOM Elements
+        const startScreen = document.getElementById('startScreen');
+        const quizScreen = document.getElementById('quizScreen');
+        const resultScreen = document.getElementById('resultScreen');
+        const studentNameInput = document.getElementById('studentName');
+        const startBtn = document.getElementById('startBtn');
+        const displayName = document.getElementById('displayName');
+        const currentQuestionSpan = document.getElementById('currentQuestion');
+        const currentScoreSpan = document.getElementById('currentScore');
+        const timerSpan = document.getElementById('timer');
+        const questionNumber = document.getElementById('questionNumber');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const submitBtn = document.getElementById('submitBtn');
+
+        // Enable start button when name is entered
+        studentNameInput.addEventListener('input', function() {
+            startBtn.disabled = !this.value.trim();
+        });
+
+        function startQuiz() {
+            const name = studentNameInput.value.trim();
+            if (!name) {
+                alert('Please enter your name to start the quiz!');
+                return;
+            }
+
+            displayName.textContent = name;
+            quizStartTime = new Date();
+            timeRemaining = 1800;
+            userAnswers = new Array(30).fill(null);
+            currentQuestionIndex = 0;
+            quizSubmitted = false;
+
+            startScreen.classList.remove('active');
+            quizScreen.classList.add('active');
+            resultScreen.classList.remove('active');
+
+            renderQuestion();
+            updateInfoBar();
+            startTimer();
+        }
+
+        function startTimer() {
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    autoSubmit();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            timerSpan.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timeRemaining < 300) { // Less than 5 minutes
+                timerSpan.style.color = '#e74c3c';
+                timerSpan.style.fontWeight = '700';
+            }
+        }
+
+        function renderQuestion() {
+            const question = questions[currentQuestionIndex];
+            questionNumber.textContent = `Question ${currentQuestionIndex + 1} (${question.category})`;
+            questionText.textContent = question.question;
+            
+            optionsContainer.innerHTML = '';
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                if (userAnswers[currentQuestionIndex] === index) {
+                    optionDiv.classList.add('selected');
+                }
+                optionDiv.textContent = option;
+                optionDiv.addEventListener('click', () => selectOption(index));
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            // Update navigation buttons
+            prevBtn.disabled = currentQuestionIndex === 0;
+            if (currentQuestionIndex === questions.length - 1) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'inline-block';
+            } else {
+                nextBtn.style.display = 'inline-block';
+                submitBtn.style.display = 'none';
+            }
+        }
+
+        function selectOption(index) {
+            if (quizSubmitted) return;
+            userAnswers[currentQuestionIndex] = index;
+            renderQuestion();
+            updateInfoBar();
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+                updateInfoBar();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+                updateInfoBar();
+            }
+        }
+
+        function updateInfoBar() {
+            currentQuestionSpan.textContent = currentQuestionIndex + 1;
+            const answered = userAnswers.filter(a => a !== null).length;
+            const correct = calculateScore();
+            currentScoreSpan.textContent = correct;
+        }
+
+        function calculateScore() {
+            let score = 0;
+            userAnswers.forEach((answer, index) => {
+                if (answer === questions[index].correct) {
+                    score++;
+                }
+            });
+            return score;
+        }
+
+        function submitQuiz() {
+            clearInterval(timerInterval);
+            quizSubmitted = true;
+            showResults();
+        }
+
+        function autoSubmit() {
+            quizSubmitted = true;
+            showResults();
+            alert('Time is up! Your quiz has been submitted automatically.');
+        }
+
+        function showResults() {
+            quizScreen.classList.remove('active');
+            resultScreen.classList.add('active');
+
+            const score = calculateScore();
+            const percentage = Math.round((score / 30) * 100);
+            const endTime = new Date();
+            const timeDiff = Math.floor((endTime - quizStartTime) / 1000);
+            const minutes = Math.floor(timeDiff / 60);
+            const seconds = timeDiff % 60;
+            const timeTaken = `${minutes}m ${seconds}s`;
+
+            const correctAnswers = userAnswers.filter((ans, idx) => ans === questions[idx].correct).length;
+            const wrongAnswers = 30 - correctAnswers;
+
+            document.getElementById('scoreDisplay').textContent = percentage + '%';
+            document.getElementById('resultName').textContent = studentNameInput.value.trim();
+            document.getElementById('resultScore').textContent = score;
+            document.getElementById('resultPercentage').textContent = percentage + '%';
+            document.getElementById('resultTime').textContent = timeTaken;
+            document.getElementById('resultCorrect').textContent = correctAnswers;
+            document.getElementById('resultWrong').textContent = wrongAnswers;
+
+            const statusEl = document.getElementById('resultStatus');
+            if (percentage >= 60) {
+                statusEl.innerHTML = '<span style="color: #27ae60; font-weight: 700;">🎉 Congratulations! You passed!</span>';
+            } else {
+                statusEl.innerHTML = '<span style="color: #e74c3c; font-weight: 700;">📚 Keep studying! You can do better!</span>';
+            }
+
+            // Send results to Google Sheet
+            sendToGoogleSheet(score, percentage, timeTaken, correctAnswers, wrongAnswers);
+        }
+
+        function sendToGoogleSheet(score, percentage, timeTaken, correctAnswers, wrongAnswers) {
+            const data = {
+                timestamp: new Date().toISOString(),
+                studentName: studentNameInput.value.trim(),
+                score: score,
+                percentage: percentage,
+                timeTaken: timeTaken,
+                correctAnswers: correctAnswers,
+                wrongAnswers: wrongAnswers
+            };
+
+            fetch(GOOGLE_SHEET_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => {
+                document.getElementById('statusMessage').textContent = '✅ Results saved to Google Sheet successfully!';
+            })
+            .catch(error => {
+                console.error('Error saving to Google Sheet:', error);
+                document.getElementById('statusMessage').textContent = '⚠️ Results could not be saved to Google Sheet. Please check the connection.';
+            });
+        }
+
+        function reviewAnswers() {
+            const reviewSection = document.getElementById('reviewSection');
+            if (reviewSection.style.display === 'none' || reviewSection.style.display === '') {
+                reviewSection.style.display = 'block';
+                reviewSection.innerHTML = '<h3 style="margin-bottom: 15px;">📋 Question Review</h3>';
+                
+                questions.forEach((question, index) => {
+                    const userAnswer = userAnswers[index];
+                    const isCorrect = userAnswer === question.correct;
+                    const reviewItem = document.createElement('div');
+                    reviewItem.className = `review-item ${isCorrect ? 'correct-review' : 'wrong-review'}`;
+                    
+                    let html = `<strong>Q${index + 1}:</strong> ${question.question}<br>`;
+                    html += `<span style="color: ${isCorrect ? '#27ae60' : '#e74c3c'}">`;
+                    html += `Your answer: ${userAnswer !== null ? question.options[userAnswer] : 'Not answered'}</span><br>`;
+                    if (!isCorrect) {
+                        html += `<span style="color: #27ae60">Correct answer: ${question.options[question.correct]}</span>`;
+                    }
+                    
+                    reviewItem.innerHTML = html;
+                    reviewSection.appendChild(reviewItem);
+                });
+            } else {
+                reviewSection.style.display = 'none';
+            }
+        }
+
+        function restartQuiz() {
+            clearInterval(timerInterval);
+            currentQuestionIndex = 0;
+            userAnswers = new Array(30).fill(null);
+            quizSubmitted = false;
+            timeRemaining = 1800;
+            document.getElementById('reviewSection').style.display = 'none';
+            document.getElementById('reviewSection').innerHTML = '';
+            document.getElementById('statusMessage').textContent = '';
+            
+            resultScreen.classList.remove('active');
+            startScreen.classList.add('active');
+            studentNameInput.value = '';
+            startBtn.disabled = true;
+            timerSpan.style.color = '#e74c3c';
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (quizScreen.classList.contains('active') && !quizSubmitted) {
+                if (e.key === 'ArrowRight' || e.key === 'Right') {
+                    e.preventDefault();
+                    if (currentQuestionIndex === questions.length - 1) {
+                        submitQuiz();
+                    } else {
+                        nextQuestion();
+                    }
+                } else if (e.key === 'ArrowLeft' || e.key === 'Left') {
+                    e.preventDefault();
+                    previousQuestion();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
